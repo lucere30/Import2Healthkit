@@ -7,7 +7,7 @@ import CryptoKit
 /// 执行可能抛出 NSException 的 HealthKit 调用。返回 (结果, 异常描述)。
 func objcTry<T>(_ body: () -> T?) -> (T?, String?) {
     var result: T?
-    let exception = HMObjC.catchException {
+    let exception = I2HObjC.catchException {
         result = body()
     }
     return (exception == nil ? result : nil, exception)
@@ -26,7 +26,7 @@ func waitBool(_ body: (@escaping (Bool, Error?) -> Void) -> Void) -> Error? {
     }
     sem.wait()
     if outOK { return nil }
-    return outError ?? NSError(domain: "HealthMerge", code: -1, userInfo: [NSLocalizedDescriptionKey: "未知错误"])
+    return outError ?? NSError(domain: "Import2Health", code: -1, userInfo: [NSLocalizedDescriptionKey: "未知错误"])
 }
 
 func waitValue<T>(_ body: (@escaping (T?, Error?) -> Void) -> Void) -> (T?, Error?) {
@@ -135,8 +135,8 @@ final class MetadataConverter {
         HKMetadataKeyReferenceRangeUpperLimit, HKMetadataKeyHeartRateEventThreshold,
     ]
     /// 本工具自己写入的键：原始来源名称和版本（导入后“来源”会统一变成本 App，用这个能追溯）。
-    static let sourceKey = "HMOriginalSource"
-    static let sourceVersionKey = "HMOriginalSourceVersion"
+    static let sourceKey = "I2HOriginalSource"
+    static let sourceVersionKey = "I2HOriginalSourceVersion"
     static let ownKeys: Set<String> = [HKMetadataKeySyncIdentifier, HKMetadataKeySyncVersion, sourceKey, sourceVersionKey]
 
     private let units: UnitCache
@@ -184,7 +184,7 @@ enum SyncID {
     static func make(_ parts: String...) -> String {
         let joined = parts.joined(separator: "|")
         let digest = Insecure.MD5.hash(data: Data(joined.utf8))
-        return "hm1:" + digest.map { String(format: "%02x", $0) }.joined()
+        return "i2h1:" + digest.map { String(format: "%02x", $0) }.joined()
     }
 }
 

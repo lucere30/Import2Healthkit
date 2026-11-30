@@ -17,7 +17,7 @@ enum ExportSanitizer {
 
     private static let startAttr = Array(" startDate=\"".utf8)
     private static let endAttr = Array(" endDate=\"".utf8)
-    private static let dupAttr = Array(" hmDuplicateDate=\"".utf8)
+    private static let dupAttr = Array(" i2hDuplicateDate=\"".utf8)
     private static let doctype = Array("<!DOCTYPE".utf8)
     private static let rootTag = Array("<HealthData".utf8)
     private static let dtdEnd = Array("]>".utf8)

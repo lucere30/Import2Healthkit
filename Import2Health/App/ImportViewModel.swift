@@ -112,10 +112,21 @@ final class ImportViewModel: ObservableObject {
         }
         xmlURL = xml
         xmlSize = (try? xml.resourceValues(forKeys: [.fileSizeKey]).fileSize).flatMap { Int64($0) } ?? 0
-        let routes = xml.deletingLastPathComponent().appendingPathComponent("workout-routes")
-        let hasRoutes = FileManager.default.fileExists(atPath: routes.path)
-        folderMessage = "找到 \(xml.lastPathComponent)（\(ByteCountFormatter.string(fromByteCount: xmlSize, countStyle: .file))）" +
-            (hasRoutes ? "，含运动路线文件夹" : "，未找到 workout-routes（不会导入路线）")
+        // 子文件夹按内容识别（不依赖文件夹名称）：.gpx = 运动路线，.csv = 心电图
+        var gpxCount = 0, ecgCount = 0
+        let base = xml.deletingLastPathComponent()
+        if let subs = try? FileManager.default.contentsOfDirectory(at: base, includingPropertiesForKeys: [.isDirectoryKey]) {
+            for d in subs where (try? d.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                let files = (try? FileManager.default.contentsOfDirectory(atPath: d.path)) ?? []
+                gpxCount += files.filter { $0.lowercased().hasSuffix(".gpx") }.count
+                ecgCount += files.filter { $0.lowercased().hasSuffix(".csv") }.count
+            }
+        }
+        var msg = "找到 \(xml.lastPathComponent)（\(ByteCountFormatter.string(fromByteCount: xmlSize, countStyle: .file))）"
+        msg += gpxCount > 0 ? "，运动路线 \(gpxCount) 条" : "，没有运动路线文件"
+        if ecgCount > 0 { msg += "；心电图 \(ecgCount) 份（Apple 只允许读取，无法导入）" }
+        msg += "。另一个 *_cda.xml 是同一批数据的子集，不需要处理。"
+        folderMessage = msg
         refreshResumeInfo()
     }
 
@@ -384,7 +395,7 @@ final class ImportViewModel: ObservableObject {
             }
             if writable.isEmpty {
                 log.close()
-                self.finish(error: "没有任何类型获得写入权限。请到 设置 > 健康 > 数据访问与设备 > 健康合并，打开写入权限后重试。", summary: nil)
+                self.finish(error: "没有任何类型获得写入权限。请到 设置 > 健康 > 数据访问与设备 > Import2Health，打开写入权限后重试。", summary: nil)
                 return
             }
 

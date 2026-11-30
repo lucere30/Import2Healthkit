@@ -1,9 +1,9 @@
 # XcodeGen 工程描述文件。
-# 云端编译时由 GitHub Actions 执行 `xcodegen generate` 生成 HealthMerge.xcodeproj；
+# 云端编译时由 GitHub Actions 执行 `xcodegen generate` 生成 Import2Health.xcodeproj；
 # 以后如果有 Mac，也可以本地安装 xcodegen（brew install xcodegen）后执行同一条命令，再用 Xcode 打开。
-name: HealthMerge
+name: Import2Health
 options:
-  bundleIdPrefix: com.healthmerge
+  bundleIdPrefix: com.import2health
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -13,17 +13,17 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  HealthMerge:
+  Import2Health:
     type: application
     platform: iOS
     sources:
-      - path: HealthMerge
+      - path: Import2Health
         excludes:
           - "**/*.md"
     info:
-      path: HealthMerge/Info.plist
+      path: Import2Health/Info.plist
       properties:
-        CFBundleDisplayName: 健康合并
+        CFBundleDisplayName: Import2Health
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSHealthShareUsageDescription: 用于检查健康数据的授权状态。
@@ -37,20 +37,21 @@ targets:
         UIRequiredDeviceCapabilities:
           - healthkit
     entitlements:
-      path: HealthMerge/HealthMerge.entitlements
+      path: Import2Health/Import2Health.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.healthmerge.importer
-        PRODUCT_NAME: HealthMerge
+        PRODUCT_BUNDLE_IDENTIFIER: com.import2health.app
+        PRODUCT_NAME: Import2Health
         TARGETED_DEVICE_FAMILY: "1"
-        SWIFT_OBJC_BRIDGING_HEADER: HealthMerge/Support/HealthMerge-Bridging-Header.h
-        CODE_SIGN_ENTITLEMENTS: HealthMerge/HealthMerge.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Import2Health/Support/Import2Health-Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: Import2Health/Import2Health.entitlements
         CODE_SIGN_STYLE: Manual
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - sdk: HealthKit.framework
       - sdk: CoreLocation.framework

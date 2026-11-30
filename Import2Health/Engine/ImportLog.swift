@@ -1,6 +1,6 @@
 import Foundation
 
-/// 写入 App 的“文稿”目录（在“文件”App -> 我的 iPhone -> 健康合并 里能看到）。
+/// 写入 App 的“文稿”目录（在“文件”App -> 我的 iPhone -> Import2Health 里能看到）。
 final class ImportLog {
     let url: URL
     private var handle: FileHandle?

@@ -769,7 +769,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
         var thrown: String?
         var stepErr: Error?
 
-        thrown = HMObjC.catchException {
+        thrown = I2HObjC.catchException {
             stepErr = waitBool { done in builder.beginCollection(withStart: start) { ok, e in done(ok, e) } }
         }
         if let t = thrown { return fail("开始失败：\(t)") }
@@ -780,7 +780,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
             var i = 0
             while i < samples.count {
                 let chunk = Array(samples[i..<min(i + 2_000, samples.count)])
-                thrown = HMObjC.catchException {
+                thrown = I2HObjC.catchException {
                     stepErr = waitBool { done in builder.add(chunk) { ok, e in done(ok, e) } }
                 }
                 if let t = thrown { return fail("添加明细失败：\(t)") }
@@ -793,7 +793,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
         }
 
         if !events.isEmpty {
-            thrown = HMObjC.catchException {
+            thrown = I2HObjC.catchException {
                 stepErr = waitBool { done in builder.addWorkoutEvents(events) { ok, e in done(ok, e) } }
             }
             if thrown != nil || stepErr != nil {
@@ -802,7 +802,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
         }
 
         if !metadata.isEmpty {
-            thrown = HMObjC.catchException {
+            thrown = I2HObjC.catchException {
                 stepErr = waitBool { done in builder.addMetadata(metadata) { ok, e in done(ok, e) } }
             }
             if thrown != nil || stepErr != nil {
@@ -810,7 +810,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
                 log.limited("workout-meta", "训练元数据未被接受，已改用精简元数据：\(thrown ?? stepErr?.shortText ?? "")")
                 let minimal = MetadataConverter.minimal(metadata) ?? [:]
                 if !minimal.isEmpty {
-                    thrown = HMObjC.catchException {
+                    thrown = I2HObjC.catchException {
                         stepErr = waitBool { done in builder.addMetadata(minimal) { ok, e in done(ok, e) } }
                     }
                     if let t = thrown { return fail("元数据异常：\(t)") }
@@ -819,14 +819,14 @@ final class ImportEngine: NSObject, XMLParserDelegate {
             }
         }
 
-        thrown = HMObjC.catchException {
+        thrown = I2HObjC.catchException {
             stepErr = waitBool { done in builder.endCollection(withEnd: end) { ok, e in done(ok, e) } }
         }
         if let t = thrown { return fail("结束失败：\(t)") }
         if let e = stepErr { return fail("结束失败：\(e.shortText)") }
 
         var workout: HKWorkout?
-        thrown = HMObjC.catchException {
+        thrown = I2HObjC.catchException {
             let (wk, e) = waitValue { (done: @escaping (HKWorkout?, Error?) -> Void) in
                 builder.finishWorkout { wk, e in done(wk, e) }
             }
@@ -857,7 +857,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
         while i < locations.count {
             let chunk = Array(locations[i..<min(i + 1_000, locations.count)])
             var err: Error?
-            let ex = HMObjC.catchException {
+            let ex = I2HObjC.catchException {
                 err = waitBool { done in builder.insertRouteData(chunk) { ok, e in done(ok, e) } }
             }
             if ex != nil || err != nil {
@@ -869,7 +869,7 @@ final class ImportEngine: NSObject, XMLParserDelegate {
             i += 1_000
         }
         var err: Error?
-        let ex = HMObjC.catchException {
+        let ex = I2HObjC.catchException {
             let (_, e) = waitValue { (done: @escaping (HKWorkoutRoute?, Error?) -> Void) in
                 builder.finishRoute(with: workout, metadata: nil) { route, e in done(route, e) }
             }

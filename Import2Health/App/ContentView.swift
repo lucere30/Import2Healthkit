@@ -25,7 +25,7 @@ struct ContentView: View {
                 }
                 helpSection
             }
-            .navigationTitle("健康数据合并")
+            .navigationTitle("Import2Health")
             .fileImporter(isPresented: $showPicker, allowedContentTypes: [.folder], allowsMultipleSelection: false) { result in
                 if case .success(let urls) = result, let u = urls.first { model.pickedFolder(u) }
             }
@@ -33,7 +33,7 @@ struct ContentView: View {
                 Button("开始", role: .destructive) { model.startImport() }
                 Button("取消", role: .cancel) {}
             } message: {
-                Text("数据会写入当前登录的 Apple ID 的“健康”。来源会显示为“健康合并”。\n\n导入过程中请保持本 App 在前台、不要锁屏。\n\n如需撤销：健康 App > 右上角头像 > App > 健康合并 > 删除所有数据。")
+                Text("数据会写入当前登录的 Apple ID 的“健康”。来源会显示为“Import2Health”。\n\n导入过程中请保持本 App 在前台、不要锁屏。\n\n如需撤销：健康 App > 右上角头像 > App > Import2Health > 删除所有数据。")
             }
             .onAppear { if model.entitlementOK == nil { model.checkEntitlement() } }
         }
@@ -109,7 +109,7 @@ struct ContentView: View {
         } header: {
             Text("4. 选择要导入的内容")
         } footer: {
-            Text("合并两个 Apple ID 时：如果两个账号在同一时期用的是同一块手表/同一台手机，那段时间的数据当前账号里已经有了，请用日期范围或来源排除，否则会出现重复。")
+            Text("导入另一个 Apple ID 的数据时：如果两个账号在同一时期用的是同一块手表/同一台手机，那段时间的数据当前账号里已经有了，请用日期范围或来源排除，否则会出现重复。")
         }
     }
 
@@ -135,7 +135,7 @@ struct ContentView: View {
     private var startSection: some View {
         Section {
             if model.importSucceeded {
-                Text("本文件已经成功导入过。再次导入同样的范围可能产生重复数据；如需重来，请先在“健康”里删除“健康合并”的全部数据。")
+                Text("本文件已经成功导入过。再次导入同样的范围可能产生重复数据；如需重来，请先在“健康”里删除“Import2Health”的全部数据。")
                     .font(.footnote).foregroundStyle(.orange)
             }
             Button {
@@ -172,7 +172,7 @@ struct ContentView: View {
 
     private var helpSection: some View {
         Section("说明") {
-            Text("• 活动圆环汇总、锻炼分钟数、站立小时、心电图、个人资料等，Apple 不允许第三方 App 写入。\n• 导入的数据来源统一显示为“健康合并”，原始来源名称保存在每条记录的元数据（HMOriginalSource）里。\n• 日志保存在“文件”App > 我的 iPhone > 健康合并。")
+            Text("• 活动圆环汇总、锻炼分钟数、站立小时、心电图、个人资料等，Apple 不允许第三方 App 写入。\n• 导入的数据来源统一显示为“Import2Health”，原始来源名称保存在每条记录的元数据（I2HOriginalSource）里。\n• 日志保存在“文件”App > 我的 iPhone > Import2Health。")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }

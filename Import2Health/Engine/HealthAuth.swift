@@ -19,7 +19,7 @@ enum HealthAuth {
         }
         var thrown: String?
         let (_, err) = waitValue { (done: @escaping (HKAuthorizationRequestStatus?, Error?) -> Void) in
-            thrown = HMObjC.catchException {
+            thrown = I2HObjC.catchException {
                 store.getRequestStatusForAuthorization(toShare: [steps], read: []) { status, error in
                     done(status, error)
                 }
@@ -73,7 +73,7 @@ enum HealthAuth {
             if share.isEmpty { break }
             var message: String?
             let (_, err) = waitValue { (done: @escaping (HKAuthorizationRequestStatus?, Error?) -> Void) in
-                let ex = HMObjC.catchException {
+                let ex = I2HObjC.catchException {
                     store.getRequestStatusForAuthorization(toShare: share, read: []) { s, e in done(s, e) }
                 }
                 if let ex = ex { message = ex; done(nil, nil) }
@@ -97,7 +97,7 @@ enum HealthAuth {
             if types[Mappings.workoutTypeIdentifier] != nil { share.insert(HKSeriesType.workoutRoute()) }
 
             var message: String?
-            let ex = HMObjC.catchException {
+            let ex = I2HObjC.catchException {
                 let err = waitBool { done in
                     store.requestAuthorization(toShare: share, read: []) { ok, e in done(ok, e) }
                 }

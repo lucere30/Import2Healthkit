@@ -1,6 +1,6 @@
-#import "HMObjC.h"
+#import "I2HObjC.h"
 
-@implementation HMObjC
+@implementation I2HObjC
 
 + (nullable NSString *)catchException:(void (NS_NOESCAPE ^)(void))block {
     @try {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F4F4F7"/>
+    </linearGradient>
+    <linearGradient id="heart" gradientUnits="userSpaceOnUse" x1="250" y1="230" x2="780" y2="810">
+      <stop offset="0" stop-color="#FF8A6B"/>
+      <stop offset="1" stop-color="#E5274F"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#E5274F" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path filter="url(#soft)" fill="url(#heart)"
+        d="M512 812 C 300 672, 176 548, 176 404 C 176 300, 254 222, 352 222 C 422 222, 478 258, 512 314 C 546 258, 602 222, 672 222 C 770 222, 848 300, 848 404 C 848 548, 724 672, 512 812 Z"/>
+</svg>
