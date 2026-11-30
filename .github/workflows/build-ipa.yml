@@ -1,0 +1,83 @@
+name: Build IPA
+
+# 在 GitHub 的 Actions 页面手动点“Run workflow”触发；推送到 main 分支也会自动编译。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - name: 获取代码
+        uses: actions/checkout@v4
+
+      - name: 选择最新稳定版 Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        run: |
+          xcodegen generate
+          xcodebuild -version
+
+      - name: 编译（不签名）
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project HealthMerge.xcodeproj \
+            -scheme HealthMerge \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning: unable|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/HealthMerge.app
+
+      - name: 写入 HealthKit 权限（临时签名）并打包 IPA
+        run: |
+          set -e
+          APP=build/Build/Products/Release-iphoneos/HealthMerge.app
+          # 侧载工具会根据 App 里声明的权限去申请描述文件，所以必须先把 HealthKit 权限写进签名
+          codesign --force --sign - --entitlements HealthMerge/HealthMerge.entitlements --timestamp=none "$APP"
+          echo "---- 已写入的权限 ----"
+          codesign -d --entitlements - "$APP" || true
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry HealthMerge.ipa Payload && ls -la HealthMerge.ipa
+
+      - name: 打包生成的 Xcode 工程（方便以后在 Mac 上打开）
+        if: always()
+        run: zip -qry out/HealthMerge-xcodeproj.zip HealthMerge.xcodeproj project.yml HealthMerge || true
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HealthMerge-ipa
+          path: out/HealthMerge.ipa
+          if-no-files-found: error
+
+      - name: 上传 Xcode 工程
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HealthMerge-xcodeproj
+          path: out/HealthMerge-xcodeproj.zip
+          if-no-files-found: ignore
+
+      - name: 上传编译日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore

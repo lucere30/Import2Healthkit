@@ -1,0 +1,57 @@
+# XcodeGen 工程描述文件。
+# 云端编译时由 GitHub Actions 执行 `xcodegen generate` 生成 HealthMerge.xcodeproj；
+# 以后如果有 Mac，也可以本地安装 xcodegen（brew install xcodegen）后执行同一条命令，再用 Xcode 打开。
+name: HealthMerge
+options:
+  bundleIdPrefix: com.healthmerge
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HealthMerge:
+    type: application
+    platform: iOS
+    sources:
+      - path: HealthMerge
+        excludes:
+          - "**/*.md"
+    info:
+      path: HealthMerge/Info.plist
+      properties:
+        CFBundleDisplayName: 健康合并
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSHealthShareUsageDescription: 用于检查健康数据的授权状态。
+        NSHealthUpdateUsageDescription: 用于把你导出的健康数据（export.xml）写回“健康”App。
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiredDeviceCapabilities:
+          - healthkit
+    entitlements:
+      path: HealthMerge/HealthMerge.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.healthmerge.importer
+        PRODUCT_NAME: HealthMerge
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_OBJC_BRIDGING_HEADER: HealthMerge/Support/HealthMerge-Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: HealthMerge/HealthMerge.entitlements
+        CODE_SIGN_STYLE: Manual
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    dependencies:
+      - sdk: HealthKit.framework
+      - sdk: CoreLocation.framework
+    scheme: {}
