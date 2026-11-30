@@ -1,7 +1,7 @@
 name: Build IPA
 
 # 触发方式：
-#  - 推送到 main 分支：只编译，IPA 在本次运行的 Artifacts 里
+#  - 推送到 main 分支：只编译（只改文档时跳过），IPA 在本次运行的 Artifacts 里
 #  - Actions 页面手动“Run workflow”：版本号留空 = 只编译；填写版本号（如 v1.0.0）= 编译后自动发布到 Releases
 #  - 在网页上发布一个 Release，或推送 v 开头的标签：编译后把 IPA 附加到该 Release
 #  发布说明取自 release-notes/<版本号>.md，没有则自动生成。
@@ -17,6 +17,8 @@ on:
   push:
     branches: [main, master]
     tags: ['v*']
+    # 只改文档/图标源文件/发布说明时不编译（对推送标签无影响）
+    paths-ignore: ['**.md', 'design/**', 'release-notes/**']
 
 jobs:
   build:
