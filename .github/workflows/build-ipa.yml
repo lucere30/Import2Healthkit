@@ -31,8 +31,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Import2Health.xcodeproj \
-            -scheme Import2Health \
+            -project Import2Healthapp.xcodeproj \
+            -scheme Import2Healthapp \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -41,37 +41,37 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build | tee build.log | grep -E "error:|warning: unable|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/Build/Products/Release-iphoneos/Import2Health.app
+          test -d build/Build/Products/Release-iphoneos/Import2Healthapp.app
 
       - name: 写入 HealthKit 权限（临时签名）并打包 IPA
         run: |
           set -e
-          APP=build/Build/Products/Release-iphoneos/Import2Health.app
+          APP=build/Build/Products/Release-iphoneos/Import2Healthapp.app
           # 侧载工具会根据 App 里声明的权限去申请描述文件，所以必须先把 HealthKit 权限写进签名
-          codesign --force --sign - --entitlements Import2Health/Import2Health.entitlements --timestamp=none "$APP"
+          codesign --force --sign - --entitlements Import2Healthapp/Import2Healthapp.entitlements --timestamp=none "$APP"
           echo "---- 已写入的权限 ----"
           codesign -d --entitlements - "$APP" || true
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
-          cd out && zip -qry Import2Health.ipa Payload && ls -la Import2Health.ipa
+          cd out && zip -qry Import2Healthapp.ipa Payload && ls -la Import2Healthapp.ipa
 
       - name: 打包生成的 Xcode 工程（方便以后在 Mac 上打开）
         if: always()
-        run: zip -qry out/Import2Health-xcodeproj.zip Import2Health.xcodeproj project.yml Import2Health || true
+        run: zip -qry out/Import2Healthapp-xcodeproj.zip Import2Healthapp.xcodeproj project.yml Import2Healthapp || true
 
       - name: 上传 IPA
         uses: actions/upload-artifact@v6
         with:
-          name: Import2Health-ipa
-          path: out/Import2Health.ipa
+          name: Import2Healthapp-ipa
+          path: out/Import2Healthapp.ipa
           if-no-files-found: error
 
       - name: 上传 Xcode 工程
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: Import2Health-xcodeproj
-          path: out/Import2Health-xcodeproj.zip
+          name: Import2Healthapp-xcodeproj
+          path: out/Import2Healthapp-xcodeproj.zip
           if-no-files-found: ignore
 
       - name: 上传编译日志

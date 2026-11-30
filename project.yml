@@ -1,9 +1,9 @@
 # XcodeGen 工程描述文件。
-# 云端编译时由 GitHub Actions 执行 `xcodegen generate` 生成 Import2Health.xcodeproj；
+# 云端编译时由 GitHub Actions 执行 `xcodegen generate` 生成 Import2Healthapp.xcodeproj；
 # 以后如果有 Mac，也可以本地安装 xcodegen（brew install xcodegen）后执行同一条命令，再用 Xcode 打开。
-name: Import2Health
+name: Import2Healthapp
 options:
-  bundleIdPrefix: com.import2health
+  bundleIdPrefix: com.import2healthapp
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -13,17 +13,17 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  Import2Health:
+  Import2Healthapp:
     type: application
     platform: iOS
     sources:
-      - path: Import2Health
+      - path: Import2Healthapp
         excludes:
           - "**/*.md"
     info:
-      path: Import2Health/Info.plist
+      path: Import2Healthapp/Info.plist
       properties:
-        CFBundleDisplayName: Import2Health
+        CFBundleDisplayName: Import2Healthapp
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSHealthShareUsageDescription: 用于检查健康数据的授权状态。
@@ -37,17 +37,17 @@ targets:
         UIRequiredDeviceCapabilities:
           - healthkit
     entitlements:
-      path: Import2Health/Import2Health.entitlements
+      path: Import2Healthapp/Import2Healthapp.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.import2health.app
-        PRODUCT_NAME: Import2Health
+        PRODUCT_BUNDLE_IDENTIFIER: com.import2healthapp.app
+        PRODUCT_NAME: Import2Healthapp
         TARGETED_DEVICE_FAMILY: "1"
-        SWIFT_OBJC_BRIDGING_HEADER: Import2Health/Support/Import2Health-Bridging-Header.h
-        CODE_SIGN_ENTITLEMENTS: Import2Health/Import2Health.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Import2Healthapp/Support/Import2Healthapp-Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: Import2Healthapp/Import2Healthapp.entitlements
         CODE_SIGN_STYLE: Manual
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO

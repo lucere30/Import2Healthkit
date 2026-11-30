@@ -395,7 +395,7 @@ final class ImportViewModel: ObservableObject {
             }
             if writable.isEmpty {
                 log.close()
-                self.finish(error: "没有任何类型获得写入权限。请到 设置 > 健康 > 数据访问与设备 > Import2Health，打开写入权限后重试。", summary: nil)
+                self.finish(error: "没有任何类型获得写入权限。请到 设置 > 健康 > 数据访问与设备 > Import2Healthapp，打开写入权限后重试。", summary: nil)
                 return
             }
 

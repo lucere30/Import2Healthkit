@@ -26,7 +26,7 @@ func waitBool(_ body: (@escaping (Bool, Error?) -> Void) -> Void) -> Error? {
     }
     sem.wait()
     if outOK { return nil }
-    return outError ?? NSError(domain: "Import2Health", code: -1, userInfo: [NSLocalizedDescriptionKey: "未知错误"])
+    return outError ?? NSError(domain: "Import2Healthapp", code: -1, userInfo: [NSLocalizedDescriptionKey: "未知错误"])
 }
 
 func waitValue<T>(_ body: (@escaping (T?, Error?) -> Void) -> Void) -> (T?, Error?) {
