@@ -176,8 +176,8 @@ final class ImportEngine: NSObject, XMLParserDelegate {
             pending.removeAll()
             saveObjects(batch)
         }
-        if cancelled {
-            // 取消时不保存挂起的训练明细：续传时它们会被重新收集并随训练一起保存
+        if cancelled || !ok {
+            // 取消或解析中断时不保存挂起的训练明细：续传时它们会被重新收集并随训练一起保存
             if !saveAborted { onCommit(completedUnits) }
         } else {
             let leftovers = buckets.values.flatMap { $0 }
@@ -357,13 +357,14 @@ final class ImportEngine: NSObject, XMLParserDelegate {
     private func handleTopRecord(_ r: RawRecord) {
         guard let type = r.attrs["type"], let source = r.attrs["sourceName"],
               let startStr = r.attrs["startDate"], let endStr = r.attrs["endDate"],
-              let start = FastDate.parse(startStr), let end = FastDate.parse(endStr) else {
+              var start = FastDate.parse(startStr), let end = FastDate.parse(endStr) else {
             if unitIndex > opts.resumeAfterUnit {
                 stats.failed["(字段缺失)", default: 0] += 1
                 log.limited("missing", "记录缺少必要字段：\(r.attrs)")
             }
             return
         }
+        if start > end { start = end } // 个别记录开始时间晚于结束时间，HealthKit 会拒绝
         guard passesFilters(source: source, type: type, start: start) else {
             if unitIndex > opts.resumeAfterUnit { stats.filteredOut += 1 }
             return
@@ -804,8 +805,18 @@ final class ImportEngine: NSObject, XMLParserDelegate {
             thrown = HMObjC.catchException {
                 stepErr = waitBool { done in builder.addMetadata(metadata) { ok, e in done(ok, e) } }
             }
-            if let t = thrown { return fail("元数据异常：\(t)") }
-            if let e = stepErr { return fail("元数据失败：\(e.shortText)") }
+            if thrown != nil || stepErr != nil {
+                // 原始元数据不被接受时，只保留本工具自己的键再试，不让整次训练失败
+                log.limited("workout-meta", "训练元数据未被接受，已改用精简元数据：\(thrown ?? stepErr?.shortText ?? "")")
+                let minimal = MetadataConverter.minimal(metadata) ?? [:]
+                if !minimal.isEmpty {
+                    thrown = HMObjC.catchException {
+                        stepErr = waitBool { done in builder.addMetadata(minimal) { ok, e in done(ok, e) } }
+                    }
+                    if let t = thrown { return fail("元数据异常：\(t)") }
+                    if let e = stepErr { return fail("元数据失败：\(e.shortText)") }
+                }
+            }
         }
 
         thrown = HMObjC.catchException {

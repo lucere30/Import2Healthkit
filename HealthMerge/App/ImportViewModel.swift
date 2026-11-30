@@ -45,6 +45,11 @@ final class ImportViewModel: ObservableObject {
     @Published var phase: Phase = .idle
     @Published var scanFraction = 0.0
     @Published var scanUnits = 0
+    @Published var scanStatus = ""
+    /// 本次导入是否已经成功完成（用于提示不要重复导入）
+    @Published var importSucceeded = false
+    /// 实际用于解析的文件：通常是原文件；原文件格式有问题时为修复后的副本
+    private var parseURL: URL?
     @Published var scan: ScanResult?
 
     @Published var sources: [SourceRow] = []
@@ -94,6 +99,8 @@ final class ImportViewModel: ObservableObject {
         _ = url.startAccessingSecurityScopedResource()
         folderURL = url
         scan = nil
+        parseURL = nil
+        importSucceeded = false
         phase = .idle
         summary = nil
         errorText = nil
@@ -140,7 +147,9 @@ final class ImportViewModel: ObservableObject {
         phase = .scanning
         scanFraction = 0
         scanUnits = 0
+        scanStatus = "正在扫描…"
         errorText = nil
+        importSucceeded = false
         cancelFlag.value = false
         UIApplication.shared.isIdleTimerDisabled = true
         let size = xmlSize
@@ -149,17 +158,56 @@ final class ImportViewModel: ObservableObject {
             guard let self = self else { return }
             var errText: String?
             var result: ScanResult?
+            var usedURL: URL?
             var coordErr: NSError?
+            let isCancelled: () -> Bool = { [weak self] in self?.cancelFlag.value ?? true }
+            let onScan: (Double, Int) -> Void = { [weak self] f, n in
+                self?.throttledMain { self?.scanFraction = f; self?.scanUnits = n }
+            }
             NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordErr) { readURL in
-                let scanner = ExportScanner(totalBytes: size, onProgress: { [weak self] f, n in
-                    self?.throttledMain { self?.scanFraction = f; self?.scanUnits = n }
-                }, isCancelled: { [weak self] in self?.cancelFlag.value ?? true })
+                let scanner = ExportScanner(totalBytes: size, onProgress: onScan, isCancelled: isCancelled)
                 errText = scanner.run(url: readURL)
                 result = scanner.result
+                usedURL = readURL
+                guard scanner.xmlError, !isCancelled() else { return }
+
+                // 原文件有已知格式瑕疵：生成修复副本后重新扫描
+                let firstError = errText ?? ""
+                let cleaned = Self.cleanedCopyURL()
+                let free = (try? cleaned.deletingLastPathComponent()
+                    .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+                    .volumeAvailableCapacityForImportantUsage) ?? nil
+                if let free = free, free < size + (200 << 20) {
+                    errText = firstError + "\n\n尝试自动修复需要约 \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)) 空余空间，当前不足。请清理空间后重新扫描。"
+                    return
+                }
+                DispatchQueue.main.async {
+                    self.scanStatus = "原文件有已知的格式瑕疵（\(firstError)），正在生成修复副本…"
+                    self.scanFraction = 0
+                }
+                let fix = ExportSanitizer.sanitize(input: readURL, output: cleaned, totalBytes: size,
+                                                   onProgress: { f in onScan(f, 0) }, isCancelled: isCancelled)
+                if let e = fix.error {
+                    errText = firstError + "\n\n自动修复失败：\(e)"
+                    return
+                }
+                DispatchQueue.main.async {
+                    self.scanStatus = "修复完成（去掉 DTD \(fix.removedDTDLines) 行、非法字符 \(fix.removedControlChars) 个、重复属性 \(fix.fixedDuplicateAttributes) 处），正在重新扫描…"
+                    self.scanFraction = 0
+                }
+                let size2 = Int64((try? cleaned.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+                let scanner2 = ExportScanner(totalBytes: size2, onProgress: onScan, isCancelled: isCancelled)
+                errText = scanner2.run(url: cleaned)
+                if errText != nil {
+                    errText = "修复后仍无法解析：\(errText!)\n（原始错误：\(firstError)）请把这段信息发给开发者。"
+                }
+                result = scanner2.result
+                usedURL = cleaned
             }
             if let e = coordErr { errText = "无法读取文件：\(e.localizedDescription)" }
             let finalError = errText
             let finalResult = result
+            let finalURL = usedURL
             DispatchQueue.main.async {
                 UIApplication.shared.isIdleTimerDisabled = false
                 if let e = finalError {
@@ -167,7 +215,10 @@ final class ImportViewModel: ObservableObject {
                     self.phase = .idle
                     return
                 }
-                if let r = finalResult { self.applyScan(r) }
+                if let r = finalResult {
+                    self.parseURL = finalURL
+                    self.applyScan(r)
+                }
             }
         }
         t.stackSize = 16 << 20
@@ -176,6 +227,23 @@ final class ImportViewModel: ObservableObject {
     }
 
     func cancel() { cancelFlag.value = true }
+
+    static func cleanedCopyURL() -> URL {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        return caches.appendingPathComponent("export-cleaned.xml")
+    }
+
+    /// 导入成功后删除修复副本，释放空间
+    private func removeCleanedCopy() {
+        try? FileManager.default.removeItem(at: Self.cleanedCopyURL())
+    }
+
+    /// 能否写入：Apple 只读的类型、或系统不认识的数据类型（如 HKDataTypeSleepDurationGoal）都不能导入
+    static func isImportable(_ id: String) -> Bool {
+        if Mappings.knownReadOnly.contains(id) { return false }
+        if id.hasPrefix("HKCorrelationTypeIdentifier") { return true }
+        return HealthAuth.sampleType(for: id) != nil
+    }
 
     private func applyScan(_ r: ScanResult) {
         scan = r
@@ -192,8 +260,8 @@ final class ImportViewModel: ObservableObject {
         types = r.typeCounts
             .sorted { $0.value > $1.value }
             .map { TypeRow(identifier: $0.key, count: $0.value,
-                           selected: !Mappings.knownReadOnly.contains($0.key),
-                           readOnly: Mappings.knownReadOnly.contains($0.key)) }
+                           selected: Self.isImportable($0.key),
+                           readOnly: !Self.isImportable($0.key)) }
         if let min = r.minDate { fromDate = min }
         if let max = r.maxDate { toDate = max }
         phase = .scanned
@@ -252,7 +320,8 @@ final class ImportViewModel: ObservableObject {
     }
 
     func startImport() {
-        guard let scan = scan, let xml = xmlURL else { return }
+        guard let scan = scan, let originalXML = xmlURL else { return }
+        let xml = parseURL ?? originalXML
         var builtOpts = buildOptions()
         if useResume, let u = resumeAvailableUnit, resumeMatchesOptions { builtOpts.resumeAfterUnit = u }
         let opts = builtOpts
@@ -338,7 +407,11 @@ final class ImportViewModel: ObservableObject {
             if let t = text { log.write("\n" + t) }
             log.close()
             if engineError == nil {
-                DispatchQueue.main.async { self.clearResume() }
+                DispatchQueue.main.async {
+                    self.clearResume()
+                    self.importSucceeded = true
+                    if xml != originalXML { self.removeCleanedCopy() }
+                }
             }
             self.finish(error: engineError, summary: text)
         }

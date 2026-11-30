@@ -70,6 +70,7 @@ struct ContentView: View {
     private var scanningSection: some View {
         Section("正在扫描") {
             ProgressView(value: model.scanFraction)
+            Text(model.scanStatus).font(.footnote).foregroundStyle(.secondary)
             Text("已读取 \(Int(model.scanFraction * 100))%，发现 \(model.scanUnits) 条记录").font(.callout)
             Button("取消", role: .destructive) { model.cancel() }
         }
@@ -133,6 +134,10 @@ struct ContentView: View {
 
     private var startSection: some View {
         Section {
+            if model.importSucceeded {
+                Text("本文件已经成功导入过。再次导入同样的范围可能产生重复数据；如需重来，请先在“健康”里删除“健康合并”的全部数据。")
+                    .font(.footnote).foregroundStyle(.orange)
+            }
             Button {
                 confirmImport = true
             } label: {
@@ -215,7 +220,7 @@ struct TypesView: View {
                     Toggle(isOn: $row.selected) {
                         VStack(alignment: .leading) {
                             Text(Mappings.displayName(row.identifier))
-                            Text("\(row.count) 条" + (row.readOnly ? " · Apple 不允许写入" : ""))
+                            Text("\(row.count) 条" + (row.readOnly ? " · 不支持写入" : ""))
                                 .font(.caption).foregroundStyle(row.readOnly ? Color.orange : Color.secondary)
                         }
                     }

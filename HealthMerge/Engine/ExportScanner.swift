@@ -62,6 +62,8 @@ final class ExportScanner: NSObject, XMLParserDelegate {
     private let onProgress: (Double, Int) -> Void
     private let isCancelled: () -> Bool
     private(set) var cancelled = false
+    /// 是否因 XML 格式错误而失败（可以尝试修复后重扫）
+    private(set) var xmlError = false
 
     init(totalBytes: Int64, onProgress: @escaping (Double, Int) -> Void, isCancelled: @escaping () -> Bool) {
         self.totalBytes = max(totalBytes, 1)
@@ -80,6 +82,7 @@ final class ExportScanner: NSObject, XMLParserDelegate {
         result.exportXMLSize = totalBytes
         if cancelled { return "已取消" }
         if !ok {
+            xmlError = true
             let err = parser.parserError.map { "\($0.localizedDescription)" } ?? "未知"
             return "XML 解析失败（第 \(parser.lineNumber) 行）：\(err)"
         }
