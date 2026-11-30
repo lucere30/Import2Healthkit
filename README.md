@@ -2,6 +2,8 @@
 
 把 iPhone“健康”App 导出的数据（`导出.zip` / `export.zip`）重新写回“健康”的工具，用来把**另一个 Apple ID 的健康数据导入当前账号**。
 
+支持 iPhone（iOS 17+）和 iPad（iPadOS 17+，Apple 从 iPadOS 17 起才在 iPad 上提供“健康”）。
+
 没有 Mac、没有付费开发者账号也能用：代码放到 GitHub，用 GitHub 提供的云端 Mac 编译出 `.ipa`，再在 Windows 上用 Sideloadly 装到手机。
 
 ---

@@ -34,8 +34,11 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        UIRequiredDeviceCapabilities:
-          - healthkit
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     entitlements:
       path: Import2Healthapp/Import2Healthapp.entitlements
       properties:
@@ -45,7 +48,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.import2healthapp.app
         PRODUCT_NAME: Import2Healthapp
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_OBJC_BRIDGING_HEADER: Import2Healthapp/Support/Import2Healthapp-Bridging-Header.h
         CODE_SIGN_ENTITLEMENTS: Import2Healthapp/Import2Healthapp.entitlements
         CODE_SIGN_STYLE: Manual
