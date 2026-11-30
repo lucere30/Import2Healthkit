@@ -47,6 +47,8 @@
    - `Import2Healthapp-xcodeproj`——生成好的 Xcode 工程，以后有 Mac 可以直接打开
    - `build-log`——编译日志，编译失败时把它发给我
 
+**发布新版本到 Releases：** 在 `release-notes/` 下写一个 `v1.0.1.md`（可选），然后创建并推送标签 `v1.0.1`（GitHub 网页上 Releases → Draft a new release 新建标签也可以，但那样会直接创建 Release；推荐用 git 推送标签）。编译流程会自动编译并把 IPA 发布到对应的 Release。
+
 > 编译失败的话，把 `build-log` 里带 `error:` 的几行发给我即可修。这套代码在我这边做过语法检查和逻辑测试，但没法在真实 Xcode 上编译验证。
 
 ---
